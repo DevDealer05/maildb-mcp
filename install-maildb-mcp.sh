@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install MailDB-MCP für Claude Code (iOS/Cloud)
-# Führe dies in Claude Code (Terminal) aus: curl -fsSL https://git.io/JT6vQ | bash
+# Führe dies in Claude Code (Terminal) aus: curl -fsSL https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/install.sh | bash
 
 set -e
 
