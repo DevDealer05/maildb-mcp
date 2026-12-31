@@ -12,7 +12,7 @@ MCP-Server für **Mailcow**, **Gmail** und **iCloud** (nur Lesezugriff).
 ### Für Claude Code (iOS/Cloud)
 Führe in Claude Code (Terminal) aus:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<DEIN_GITHUB>/maildb-mcp/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/install.sh | bash
 ```
 
 ### Manuelles Setup
@@ -52,3 +52,6 @@ curl -fsSL https://raw.githubusercontent.com/<DEIN_GITHUB>/maildb-mcp/main/insta
 ## Sicherheit
 - App-Passwords nur für IMAP-Zugriff (kein Root-Zugriff)
 - Keine Passwörter speichern (nur Laufzeit-Context)
+
+## Repo
+https://github.com/DevDealer05/maildb-mcp
