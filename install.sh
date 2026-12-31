@@ -7,8 +7,7 @@ CONFIG_DIR="$HOME/.claude"
 mkdir -p "$CONFIG_DIR"
 
 echo "➡️ MCP-Server herunterladen..."
-# TODO: Ersetze dies durch deine GitHub Raw-URL
-curl -L "https://raw.githubusercontent.com/<DEIN_GITHUB>/maildb-mcp/main/mcp-server-maildb.py" \
+curl -L "https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/mcp-server-maildb.py" \
   -o "$CONFIG_DIR/mcp-server-maildb.py"
 chmod +x "$CONFIG_DIR/mcp-server-maildb.py"
 
