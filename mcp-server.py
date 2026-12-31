@@ -10,6 +10,7 @@ import sqlite3
 from typing import Any
 from email import message_from_bytes
 from pathlib import Path
+import importlib.util
 
 # MCP Import
 try:
@@ -150,11 +151,19 @@ async def handle_call_tool(name: str, arguments: dict[str, Any]):
         elif name == "search_gmail":
             if not ctx.gmail_user or not ctx.gmail_pass:
                 return {"content": [{"type": "text", "text": "Gmail credentials not configured."}]}
-            return {"content": [{"type": "text", "text": "Gmail search not implemented yet (requires IMAP)."}]}
+            try:
+                result = mcp_imap.search_gmail(arguments["query"], arguments.get("folder", "INBOX"), arguments.get("limit", 20))
+                return {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
+            except Exception as e:
+                return {"content": [{"type": "text", "text": f"Gmail search error: {e}"}]}
         elif name == "search_icloud":
             if not ctx.icloud_user or not ctx.icloud_pass:
                 return {"content": [{"type": "text", "text": "iCloud credentials not configured."}]}
-            return {"content": [{"type": "text", "text": "iCloud search not implemented yet (requires IMAP)."}]}
+            try:
+                result = mcp_imap.search_icloud(arguments["query"], arguments.get("folder", "INBOX"), arguments.get("limit", 20))
+                return {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
+            except Exception as e:
+                return {"content": [{"type": "text", "text": f"iCloud search error: {e}"}]}
         else:
             return {"content": [{"type": "text", "text": f"Unknown tool: {name}"}]}
     except Exception as e:
@@ -177,6 +186,12 @@ async def main():
             }
         }
     }, indent=2), file=sys.stderr)
+    
+    # Import mcp_imap modul
+    spec = importlib.util.spec_from_file_location("mcp_imap", "/home/administrator/.devai/workspaces/maildb-mcp/mcp-imap.py")
+    global mcp_imap
+    mcp_imap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mcp_imap)
     
     # Simple stdio loop
     while True:
