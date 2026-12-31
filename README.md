@@ -4,8 +4,8 @@ MCP-Server für **Mailcow**, **Gmail** und **iCloud** (nur Lesezugriff).
 
 ## Features
 - SQLite-Abfragen für Mailcow
-- IMAP-Zugriff auf Gmail & iCloud (App-Password-Abfrage interaktiv)
-- Keine Passwörter im Klartext gespeichert
+- IMAP-Zugriff auf Gmail & iCloud (App-Passwörter über Umgebungsvariablen)
+- Installer schreibt keine Passwörter in die Claude-Konfiguration
 
 ## Installation
 
@@ -15,27 +15,25 @@ Führe in Claude Code (Terminal) aus:
 curl -fsSL https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/install.sh | bash
 ```
 
+Der Installer legt eine eigene Python-Umgebung unter `~/.claude/maildb-venv` an
+und registriert den Server mit `claude mcp add`. Prüfen mit `claude mcp list`.
+
+### Zugangsdaten
+Vor dem Start von Claude Code als Umgebungsvariablen setzen:
+
+| Variable | Bedeutung |
+|----------|-----------|
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail-Adresse und App-Passwort |
+| `ICLOUD_USER`, `ICLOUD_APP_PASSWORD` | iCloud-Adresse und app-spezifisches Passwort |
+| `MAILCOW_DB` | Pfad zur Mailcow-SQLite (optional) |
+
+Nicht konfigurierte Konten melden erst beim Aufruf einen Fehler; der Rest funktioniert.
+
 ### Manuelles Setup
-1. Kopiere `mcp-server-maildb.py` nach `$HOME/.claude/`
-2. Erstelle `$HOME/.claude/mcp_config.json`:
-   ```json
-   {
-     "mcpServers": {
-       "maildb": {
-         "command": "python3",
-         "args": ["$HOME/.claude/mcp-server-maildb.py"],
-         "env": {
-           "GMAIL_USER": "deine@gmail.com",
-           "ICLOUD_USER": "deine@icloud.com"
-         }
-       }
-     }
-   }
-   ```
-3. Abhängigkeiten installieren:
-   ```bash
-   pip install mcp pydantic
-   ```
+```bash
+pip install "mcp>=2,<3"
+claude mcp add --scope user maildb -- python3 /pfad/zu/mcp-server-maildb.py
+```
 
 ## Tools
 
@@ -50,8 +48,9 @@ curl -fsSL https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/insta
 | `search_icloud` | In iCloud suchen |
 
 ## Sicherheit
-- App-Passwords nur für IMAP-Zugriff (kein Root-Zugriff)
-- Keine Passwörter speichern (nur Laufzeit-Context)
+- SQLite wird schreibgeschützt geöffnet; nur `SELECT` ist erlaubt
+- IMAP-Ordner werden schreibgeschützt geöffnet; Mails werden nicht als gelesen markiert
+- App-Passwörter nie ins Repository einchecken
 
 ## Repo
 https://github.com/DevDealer05/maildb-mcp

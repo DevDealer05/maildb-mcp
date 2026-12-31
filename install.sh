@@ -1,36 +1,35 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-echo "📦 MailDB-MCP installieren für Claude Code (iOS/Cloud)..."
-
+# Anderen Branch testen: MAILDB_REF=<branch> bash install.sh
+REF="${MAILDB_REF:-master}"
 CONFIG_DIR="$HOME/.claude"
+SERVER="$CONFIG_DIR/mcp-server-maildb.py"
+VENV="$CONFIG_DIR/maildb-venv"
+
+echo "📦 MailDB-MCP für Claude Code installieren..."
+command -v claude >/dev/null || { echo "❌ 'claude' nicht gefunden." >&2; exit 1; }
 mkdir -p "$CONFIG_DIR"
 
-echo "➡️ MCP-Server herunterladen..."
-curl -L "https://raw.githubusercontent.com/DevDealer05/maildb-mcp/master/mcp-server-maildb.py" \
-  -o "$CONFIG_DIR/mcp-server-maildb.py"
-chmod +x "$CONFIG_DIR/mcp-server-maildb.py"
+echo "➡️ MCP-Server herunterladen ($REF)..."
+curl -fsSL "https://raw.githubusercontent.com/DevDealer05/maildb-mcp/$REF/mcp-server-maildb.py" \
+  -o "$SERVER.tmp"
+mv "$SERVER.tmp" "$SERVER"
 
-echo "📝 MCP-Konfiguration schreiben..."
-cat > "$CONFIG_DIR/mcp_config.json" << EOF
-{
-  "mcpServers": {
-    "maildb": {
-      "command": "python3",
-      "args": ["$CONFIG_DIR/mcp-server-maildb.py"],
-      "env": {
-        "GMAIL_USER": "deine@gmail.com",
-        "ICLOUD_USER": "deine@icloud.com"
-      }
-    }
-  }
-}
-EOF
+echo "🐍 Python-Umgebung einrichten..."
+python3 -m venv "$VENV"
+"$VENV/bin/python" -m pip install --quiet --disable-pip-version-check "mcp>=2,<3"
 
-echo "🐍 Python-Abhängigkeiten prüfen..."
-if ! python3 -c "import mcp, pydantic" 2>/dev/null; then
-  echo "⚠️ Installiere Abhängigkeiten..."
-  pip3 install mcp pydantic || pip install mcp pydantic
-fi
+echo "📝 Server in Claude Code registrieren..."
+# Nur Platzhalter eintragen: Claude Code setzt die Werte beim Start ein,
+# Passwörter landen so nicht in der Konfiguration.
+claude mcp remove --scope user maildb </dev/null >/dev/null 2>&1 || true
+claude mcp add --scope user maildb \
+  -e 'GMAIL_USER=${GMAIL_USER:-}' \
+  -e 'GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:-}' \
+  -e 'ICLOUD_USER=${ICLOUD_USER:-}' \
+  -e 'ICLOUD_APP_PASSWORD=${ICLOUD_APP_PASSWORD:-}' \
+  -e 'MAILCOW_DB=${MAILCOW_DB:-}' \
+  -- "$VENV/bin/python" "$SERVER" </dev/null
 
-echo "✅ MailDB-MCP installiert. Starte Claude neu."
+echo "✅ Fertig. Zugangsdaten als Umgebungsvariablen setzen (siehe README) und Claude neu starten."
